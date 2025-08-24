@@ -1,12 +1,12 @@
-import os
-import shutil
-import ctypes
-import sys
+import subprocess
 
 def remove_drive():
-    drive_letter = os.popen('wmic logicaldisk where VolumeName="config-2" get Caption | findstr /I ":"').read()
-    if drive_letter:
-        print('powershell "(new-object -COM Shell.Application).NameSpace(17).ParseName(\'' + drive_letter + '\').InvokeVerb(\'Eject\')"')
-
+    ps_cmd = f'''
+    $driveLetter = (Get-Volume -FileSystemLabel "config-2").DriveLetter + ":"
+    (New-Object -ComObject Shell.Application).NameSpace(17).ParseName($driveLetter).InvokeVerb("Eject")
+    '''
+    print(ps_cmd)
+    subprocess.run(["powershell", "-Command", ps_cmd], check=True)
+    
 remove_drive()
 sys.exit(0)
